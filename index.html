@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<!--
+  Página de download do VPDF.
+
+  Lê a versão mais recente pela API pública do GitHub
+  (releases/latest deste repositório), então se atualiza sozinha
+  a cada versão nova publicada pelo workflow de build. Não precisa
+  ser editada quando sai uma versão.
+
+  @author Andrew
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baixar VPDF</title>
+  <meta name="description" content="Baixe o VPDF, leitor e editor de PDF para Windows e Linux.">
+  <link rel="icon" href="assets/vitus.svg" type="image/svg+xml">
+  <style>
+    /* Cores no mesmo padrão do app (claro e escuro seguindo o sistema). */
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f4f5;
+      --surface: #ffffff;
+      --border: #e4e4e7;
+      --text: #18181b;
+      --muted: #71717a;
+      --accent: #2563eb;
+      --accent-text: #ffffff;
+      --accent-soft: rgb(37 99 235 / 0.10);
+      --radius: 12px;
+      --font: system-ui, -apple-system, "Segoe UI", Ubuntu, Cantarell, "Noto Sans", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #18181b;
+        --surface: #1f1f23;
+        --border: #33333a;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --accent: #60a5fa;
+        --accent-text: #0b1220;
+        --accent-soft: rgb(96 165 250 / 0.14);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 20px 32px; }
+    header { text-align: center; margin-bottom: 36px; }
+    h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0; }
+    .version {
+      display: inline-block; margin-top: 14px; padding: 4px 12px;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+      font-size: 0.875rem; font-weight: 600;
+    }
+    h2 {
+      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin: 28px 0 10px; font-weight: 600;
+    }
+    .options { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    #systems { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 480px) { #systems { grid-template-columns: 1fr; } }
+    .option {
+      display: flex; align-items: center; gap: 14px; width: 100%;
+      padding: 14px 16px; border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); color: inherit; font: inherit; text-align: left;
+      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .option:hover { border-color: var(--muted); }
+    .option[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .option:disabled { opacity: 0.45; cursor: not-allowed; }
+    .option:focus-visible, .download:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .option img {
+      width: 44px; height: 44px; flex: none; border-radius: 10px;
+      background: #fff; padding: 4px; border: 1px solid var(--border);
+    }
+    .option img.dark-bg { background: none; padding: 0; border: 0; }
+    .option strong { display: block; }
+    .option small { color: var(--muted); }
+    .action { text-align: center; margin-top: 32px; }
+    .download {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 28px; border-radius: var(--radius);
+      background: var(--accent); color: var(--accent-text);
+      font-weight: 600; font-size: 1.05rem; text-decoration: none;
+    }
+    .download[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+    .file { color: var(--muted); font-size: 0.875rem; margin-top: 10px; min-height: 1.3em; }
+    .hint {
+      margin-top: 28px; padding: 14px 16px; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 0.9rem; color: var(--muted);
+    }
+    .hint code { font-size: 0.85rem; }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 40px; }
+    footer a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Baixar o VPDF</h1>
+      <p class="sub">Leitor e editor de PDF para Windows e Linux. Offline e sem anúncios.</p>
+      <span class="version" id="version">Buscando a versão mais recente…</span>
+    </header>
+
+    <h2 id="lbl-variant">1. Escolha a versão</h2>
+    <div class="options" role="group" aria-labelledby="lbl-variant" id="variants">
+      <button class="option" data-variant="vitus" aria-pressed="true">
+        <img src="assets/vitus.svg" alt="">
+        <span><strong>VPDF</strong><small>Versão oficial Vitus · Windows e Linux</small></span>
+      </button>
+      <button class="option" data-variant="pessoal" aria-pressed="false">
+        <img src="assets/pessoal.svg" alt="" class="dark-bg">
+        <span><strong>VPDF Pessoal</strong><small>Ícone de cubo · só Windows</small></span>
+      </button>
+    </div>
+
+    <h2 id="lbl-system">2. Escolha o sistema</h2>
+    <div class="options" role="group" aria-labelledby="lbl-system" id="systems">
+      <button class="option" data-system="windows" aria-pressed="true">
+        <span><strong>Windows</strong><small>Instalador .exe (64 bits)</small></span>
+      </button>
+      <button class="option" data-system="deb" aria-pressed="false">
+        <span><strong>Linux .deb</strong><small>Ubuntu, Mint, Debian</small></span>
+      </button>
+      <button class="option" data-system="appimage" aria-pressed="false">
+        <span><strong>Linux AppImage</strong><small>Qualquer distribuição, sem instalar</small></span>
+      </button>
+      <button class="option" data-system="rpm" aria-pressed="false">
+        <span><strong>Linux .rpm</strong><small>Fedora, openSUSE</small></span>
+      </button>
+    </div>
+
+    <div class="action">
+      <a class="download" id="download" href="https://github.com/AndrewGithu/vpdf-releases/releases/latest" aria-disabled="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Baixar</span>
+      </a>
+      <div class="file" id="file" aria-live="polite"></div>
+    </div>
+
+    <div class="hint" id="hint"></div>
+
+    <footer>
+      Depois de instalado, o VPDF avisa sozinho quando houver versão nova.<br>
+      <a href="https://github.com/AndrewGithu/vpdf-releases/releases/latest">Ver todos os arquivos da versão</a> · Desenvolvido por Andrew
+    </footer>
+  </main>
+
+  <script>
+    /*
+     * Lógica da página: busca a release mais recente e monta o link
+     * do arquivo certo para a versão e o sistema escolhidos.
+     * @author Andrew
+     */
+    (function () {
+      "use strict";
+
+      var REPO = "AndrewGithu/vpdf-releases";
+      var LATEST_PAGE = "https://github.com/" + REPO + "/releases/latest";
+
+      /* Padrões dos nomes dos instaladores gerados pelo workflow (sem a versão). */
+      var PATTERNS = {
+        vitus: {
+          windows: /^VPDF_[\d.]+_x64-setup\.exe$/,
+          deb: /^VPDF_[\d.]+_amd64\.deb$/,
+          appimage: /^VPDF_[\d.]+_amd64\.AppImage$/,
+          rpm: /^VPDF-[\d.]+-\d+\.x86_64\.rpm$/
+        },
+        pessoal: {
+          windows: /^VPDF-Pessoal_[\d.]+_x64-setup\.exe$/
+        }
+      };
+
+      /* Dica de instalação mostrada para cada sistema. */
+      var HINTS = {
+        windows: "Abra o arquivo baixado e siga o instalador. Se o Windows mostrar “O Windows protegeu o computador”, clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.",
+        deb: "Dê dois cliques no arquivo para instalar pela central de programas, ou no terminal: <code>sudo apt install ./VPDF_*.deb</code>",
+        appimage: "Não precisa instalar: clique com o botão direito no arquivo, marque <b>Permitir executar como programa</b> e abra. No terminal: <code>chmod +x VPDF_*.AppImage</code>",
+        rpm: "No terminal: <code>sudo dnf install ./VPDF-*.rpm</code>"
+      };
+
+      var state = { variant: "vitus", system: guessSystem(), assets: null };
+
+      /* Começa com o sistema de quem está abrindo a página. */
+      function guessSystem() {
+        var ua = navigator.userAgent || "";
+        if (/Windows/i.test(ua)) return "windows";
+        if (/Fedora|Red Hat|openSUSE/i.test(ua)) return "rpm";
+        if (/Linux|X11/i.test(ua) && !/Android/i.test(ua)) return "deb";
+        return "windows";
+      }
+
+      function findAsset(variant, system) {
+        var re = PATTERNS[variant] && PATTERNS[variant][system];
+        if (!re || !state.assets) return null;
+        for (var i = 0; i < state.assets.length; i++) {
+          if (re.test(state.assets[i].name)) return state.assets[i];
+        }
+        return null;
+      }
+
+      function formatSize(bytes) {
+        return (bytes / 1048576).toFixed(0) + " MB";
+      }
+
+      function render() {
+        /* A variante Pessoal existe só para Windows. */
+        if (state.variant === "pessoal") state.system = "windows";
+
+        document.querySelectorAll("[data-variant]").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.dataset.variant === state.variant));
+        });
+        document.querySelectorAll("[data-system]").forEach(function (b) {
+          var available = !!PATTERNS[state.variant][b.dataset.system];
+          b.disabled = !available;
+          b.title = available ? "" : "O VPDF Pessoal existe só para Windows";
+          b.setAttribute("aria-pressed", String(b.dataset.system === state.system));
+        });
+
+        var link = document.getElementById("download");
+        var file = document.getElementById("file");
+        document.getElementById("hint").innerHTML = HINTS[state.system];
+
+        if (!state.assets) return;
+        var asset = findAsset(state.variant, state.system);
+        if (asset) {
+          link.href = asset.browser_download_url;
+          link.removeAttribute("aria-disabled");
+          file.textContent = asset.name + " · " + formatSize(asset.size);
+        } else {
+          link.href = LATEST_PAGE;
+          link.removeAttribute("aria-disabled");
+          file.textContent = "Arquivo não encontrado nesta versão. O botão abre a página com todos os arquivos.";
+        }
+      }
+
+      document.getElementById("variants").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-variant]");
+        if (b) { state.variant = b.dataset.variant; render(); }
+      });
+      document.getElementById("systems").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-system]");
+        if (b && !b.disabled) { state.system = b.dataset.system; render(); }
+      });
+
+      render();
+
+      fetch("https://api.github.com/repos/" + REPO + "/releases/latest", {
+        headers: { Accept: "application/vnd.github+json" }
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (release) {
+          state.assets = release.assets || [];
+          var date = new Date(release.published_at).toLocaleDateString("pt-BR");
+          document.getElementById("version").textContent =
+            "Versão " + release.tag_name.replace(/^v/, "") + " · " + date;
+          render();
+        })
+        .catch(function () {
+          /* Sem acesso à API (limite ou rede): manda para a página da versão mais recente. */
+          var link = document.getElementById("download");
+          link.href = LATEST_PAGE;
+          link.removeAttribute("aria-disabled");
+          document.getElementById("version").textContent = "Versão mais recente";
+          document.getElementById("file").textContent =
+            "Não foi possível ler a lista de arquivos. O botão abre a página da versão mais recente.";
+        });
+    })();
+  </script>
+</body>
+</html>

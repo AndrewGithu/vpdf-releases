@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="#111827"/>
+  <g transform="translate(256 256)">
+    <path d="M0 -170L147 -85L0 0L-147 -85Z" fill="#F43F5E"/>
+    <path d="M-147 -85L0 0V170L-147 85Z" fill="#BE123C"/>
+    <path d="M147 -85L0 0V170L147 85Z" fill="#881337"/>
+    <text transform="matrix(0.866 0.5 -0.866 0.5 0 -85)" text-anchor="middle" y="38" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="110" fill="#fff">P</text>
+    <text transform="matrix(0.866 0.5 0 1 -73.5 42.5)" text-anchor="middle" y="38" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="110" fill="#fff">D</text>
+    <text transform="matrix(0.866 -0.5 0 1 73.5 42.5)" text-anchor="middle" y="38" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="110" fill="#fff">F</text>
+  </g>
+</svg>
